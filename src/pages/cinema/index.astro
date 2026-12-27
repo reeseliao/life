@@ -1,0 +1,191 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CinemaProjector from '../../components/CinemaProjector.astro';
+import { withBase } from '../../data/site';
+
+const films = (await getCollection('cinema')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const featured = films[0];
+const { Content } = featured ? await render(featured) : { Content: null };
+---
+
+<BaseLayout title="35mm 放映室" activeNav="cinema" cinemaMood={true}>
+  <div class="space-y-9">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--p-border);">
+      <div>
+        <div class="font-mono-tech text-xs uppercase tracking-widest" style="color: var(--p-accent);">
+          SCREENING ROOM · 35MM 放映室
+        </div>
+        <p class="text-xs mt-1" style="color: var(--p-fg-muted);">
+          每部留念的电影都有自己的色温、胶片场景条与逐帧停顿手记。
+        </p>
+      </div>
+      {featured && (
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono-tech">
+          <span style="color: var(--p-fg-soft);">MOTIFS:</span>
+          {featured.data.motifs.map((m) => (
+            <span class="px-2 py-0.5 rounded-full border" style="border-color: var(--p-border); color: var(--p-fg-muted);">
+              {m}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {featured && (
+      <>
+        <CinemaProjector
+          title={featured.data.title}
+          zhTitle={featured.data.zhTitle}
+          aspectRatio={featured.data.aspectRatio}
+          location={featured.data.location}
+          year={featured.data.year}
+          progress={featured.data.progress}
+          scenes={featured.data.scenes}
+        />
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <!-- Review & Pause Logs -->
+          <div class="lg:col-span-8 space-y-6">
+            {featured.data.pauseLogs.length > 0 && (
+              <div class="glass-panel rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--p-border);">
+                  <div>
+                    <div class="font-mono-tech text-xs" style="color: var(--p-accent-warm);">PAUSE LOGS · 逐帧停顿切片</div>
+                    <h2 class="font-editorial text-xl mt-0.5">每 10 秒停一次的观影手记</h2>
+                  </div>
+                  <span class="font-mono-tech text-xs" style="color: var(--p-fg-soft);">
+                    {featured.data.pauseLogs.length} SLICES
+                  </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {featured.data.pauseLogs.map((log, i) => (
+                    <div
+                      class="rounded-xl p-4 border-l-2 space-y-1.5"
+                      style={
+                        i % 2 === 0
+                          ? 'background: var(--p-accent-glow); border-color: var(--p-accent);'
+                          : 'background: rgba(216, 155, 102, 0.1); border-color: var(--p-accent-warm);'
+                      }
+                    >
+                      <div class="font-mono-tech text-xs" style={i % 2 === 0 ? 'color: var(--p-accent);' : 'color: var(--p-accent-warm);'}>
+                        {log.timecode} · [{log.tags.join(' / ')}]
+                      </div>
+                      <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--p-fg);">
+                        {log.note}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="glass-panel rounded-2xl p-6 sm:p-8">
+              <div class="prose-editorial text-[16.5px]">
+                {Content && <Content />}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Tilt Ticket Stub & Dossier -->
+          <aside class="lg:col-span-4 space-y-5">
+            <div
+              id="cinema-tilt-ticket"
+              class="ticket-stub rounded-xl p-5 border transition-transform duration-200 cursor-pointer"
+              style="background: linear-gradient(135deg, #16262f, #0d1419); border-color: rgba(94, 168, 184, 0.35); color: #ebe6dc;"
+            >
+              <div class="flex justify-between items-start text-xs font-mono-tech text-cyan-200/75 pb-3 border-b border-dashed border-white/20">
+                <span>ADMIT ONE · REESE CINEMA</span>
+                <span>{featured.data.status === 'watching' ? 'IN PROGRESS' : 'ARCHIVED'}</span>
+              </div>
+              <div class="py-4 space-y-1">
+                <div class="font-editorial text-2xl tracking-wide uppercase">{featured.data.title}</div>
+                <div class="text-xs text-slate-300">
+                  Dir. {featured.data.director} · {featured.data.year}
+                </div>
+                {featured.data.progress && (
+                  <div class="text-xs font-mono-tech text-cyan-300/85 pt-2">
+                    PROGRESS: {featured.data.progress}
+                  </div>
+                )}
+              </div>
+              <div class="pt-3 border-t border-dashed border-white/20 flex items-center justify-between text-xs font-mono-tech text-slate-400">
+                <span>5H PER 30M PACE</span>
+                <span>{featured.data.runtime}</span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 space-y-2.5 text-xs">
+              <div class="font-mono-tech uppercase tracking-wider" style="color: var(--p-fg-soft);">FILM DOSSIER</div>
+              <div class="flex justify-between py-1 border-b" style="border-color: var(--p-border);">
+                <span style="color: var(--p-fg-soft);">导演</span>
+                <span>{featured.data.director}</span>
+              </div>
+              {featured.data.cinematographer && (
+                <div class="flex justify-between py-1 border-b" style="border-color: var(--p-border);">
+                  <span style="color: var(--p-fg-soft);">摄影</span>
+                  <span>{featured.data.cinematographer}</span>
+                </div>
+              )}
+              {featured.data.composer && (
+                <div class="flex justify-between py-1 border-b" style="border-color: var(--p-border);">
+                  <span style="color: var(--p-fg-soft);">配乐</span>
+                  <span>{featured.data.composer}</span>
+                </div>
+              )}
+              <div class="flex items-center justify-between pt-1">
+                <span style="color: var(--p-fg-soft);">情绪色票</span>
+                <div class="flex gap-1.5">
+                  {featured.data.palette.map((c) => (
+                    <span class="w-4 h-4 rounded-full border border-white/25" style={`background:${c};`}></span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </>
+    )}
+
+    {films.length > 1 && (
+      <section class="pt-6 border-t space-y-4" style="border-color: var(--p-border);">
+        <div class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--p-fg-soft);">
+          TICKET WALL · 更多放映记录
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {films.map((film) => (
+            <a
+              href={withBase(`/cinema/${film.id}/`)}
+              class="glass-panel rounded-xl p-4 hover:-translate-y-0.5 transition-all block space-y-1.5"
+            >
+              <div class="font-mono-tech text-xs" style="color: var(--p-accent);">
+                {film.data.year} · {film.data.runtime}
+              </div>
+              <div class="font-editorial text-lg">
+                {film.data.title} {film.data.zhTitle}
+              </div>
+              <div class="text-xs line-clamp-2" style="color: var(--p-fg-muted);">
+                {film.data.summary}
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <script>
+    const ticket = document.getElementById('cinema-tilt-ticket');
+    ticket?.addEventListener('pointermove', (e) => {
+      const r = ticket.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 16;
+      ticket.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+    });
+    ticket?.addEventListener('pointerleave', () => {
+      ticket.style.transform = 'none';
+    });
+  </script>
+</BaseLayout>

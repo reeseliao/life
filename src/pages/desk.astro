@@ -1,0 +1,534 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, withBase } from '../data/site';
+import { DESK_POLAROID, DESK_AUDIO } from '../data/desk';
+
+const writings = (await getCollection('writing')).filter((w) => !w.data.draft);
+const sgt = writings.find((w) => w.id === 'sheng-gu-tong') || writings[0];
+const coldAir = writings.find((w) => w.id === 'cold-air');
+const films = await getCollection('cinema');
+const possession = films[0];
+const thinkings = (await getCollection('thinking')).filter((t) => !t.data.draft);
+const gradModel = thinkings.find((t) => t.data.hasInteractiveModel) || thinkings[0];
+---
+
+<BaseLayout title="午夜书桌" activeNav="desk" hideGlobalTide={true}>
+  <!-- Dedicated Ambient Lamp / Rain Canvas for Desk Room -->
+  <canvas id="desk-room-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <div id="desk-room" data-lamp="on" class="relative z-10 space-y-7">
+    <!-- Room Header & Lamp Switch -->
+    <header
+      class="pb-5 border-b flex flex-wrap items-end justify-between gap-4"
+      style="border-color: var(--p-border);"
+    >
+      <div class="space-y-1.5">
+        <div class="font-mono-tech text-xs tracking-widest uppercase" style="color: var(--p-accent-warm);">
+          MIDNIGHT DESK · 午夜书桌探索模式
+        </div>
+        <h1 class="font-editorial text-2xl sm:text-3xl font-normal">
+          桌上每件东西都能点开——<span style="color: var(--p-fg-muted);">试试关掉台灯看窗外落雨。</span>
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button
+          id="desk-lamp-btn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full border cursor-pointer transition-all flex items-center gap-1.5"
+          style="border-color: var(--p-border-strong); background: var(--p-bg-elev); color: var(--p-fg);"
+        >
+          <span id="desk-lamp-icon">💡</span>
+          <span id="desk-lamp-label">关台灯 · 月光落雨</span>
+        </button>
+
+        <button
+          id="desk-list-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-full border cursor-pointer transition-all"
+          style="border-color: var(--p-border); color: var(--p-fg-muted);"
+        >
+          目录视图
+        </button>
+      </div>
+    </header>
+
+    <!-- Tactile Workbench Surface -->
+    <section
+      id="desk-workbench"
+      class="rounded-3xl border p-5 sm:p-8 transition-all duration-700"
+      style="border-color: var(--p-border-strong);"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 items-center">
+        <!-- OBJECT 1: Stitched Literary Manuscript -->
+        <button
+          type="button"
+          data-open-drawer="manuscript"
+          class="desk-obj text-left md:col-span-5 rounded-xl p-6 sm:p-7 shadow-2xl border relative overflow-hidden cursor-pointer"
+          style="background: linear-gradient(155deg, #f3ede2, #e5dccb); color: #221e1a; border-color: rgba(255,255,255,0.35); transform: rotate(-1.4deg);"
+        >
+          <div class="absolute left-3 top-0 bottom-0 w-px border-l border-dashed border-stone-500/40"></div>
+          <div class="pl-4 space-y-4">
+            <div class="flex items-center justify-between font-mono-tech text-xs text-stone-600">
+              <span>MANUSCRIPT · 稿纸夹</span>
+              <span>{writings.length} PIECES</span>
+            </div>
+            <div class="space-y-1.5">
+              <h2 class="font-editorial text-3xl tracking-wide">{sgt?.data.title || '生骨痛'}</h2>
+              {coldAir && (
+                <span class="inline-block px-2 py-0.5 rounded bg-stone-800/10 text-xs text-stone-700">
+                  + 夹页：《{coldAir.data.title}》四则断章
+                </span>
+              )}
+            </div>
+            <p class="font-editorial text-sm leading-relaxed text-stone-700 border-l-2 border-amber-800/40 pl-3">
+              “{sgt?.data.quote || '我不追逐山，我要山色哗然向我走来。'}”
+            </p>
+            <div class="pt-3 border-t border-stone-400/40 flex items-center justify-between text-xs font-mono-tech text-stone-700">
+              <span>CLICK TO OPEN</span>
+              <span class="text-amber-900">翻开稿纸 →</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- OBJECT 2: 35mm Film Canister -->
+        {possession && (
+          <button
+            type="button"
+            data-open-drawer="cinema"
+            class="desk-obj text-left md:col-span-4 rounded-2xl overflow-hidden shadow-2xl border cursor-pointer"
+            style="background: linear-gradient(145deg, #0b2c38, #080e14); color: #ebe6dc; border-color: rgba(108, 183, 199, 0.38); transform: rotate(1.6deg);"
+          >
+            <div class="sprocket-row bg-black/50"></div>
+            <div class="p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between font-mono-tech text-xs text-cyan-200/80">
+                <span>35MM REEL · 放映盒</span>
+                <span>{possession.data.year}</span>
+              </div>
+              <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl text-white">
+                  {possession.data.title}
+                  <span class="text-base text-cyan-200/75 ml-1.5">{possession.data.zhTitle}</span>
+                </h2>
+                <p class="text-xs text-slate-300/85 mt-1.5 leading-relaxed">
+                  {possession.data.progress} · 保留 4 幕经典场景胶片条与逐帧停顿切片。
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-xs font-mono-tech">
+                {possession.data.motifs.slice(0, 3).map((m) => (
+                  <span class="px-2 py-0.5 rounded bg-cyan-400/15 text-cyan-200">{m}</span>
+                ))}
+              </div>
+              <div class="pt-2 border-t border-white/15 flex justify-between text-xs font-mono-tech text-cyan-200/80">
+                <span>4 SCENE STILLS</span>
+                <span>放片 →</span>
+              </div>
+            </div>
+            <div class="sprocket-row bg-black/50"></div>
+          </button>
+        )}
+
+        <!-- OBJECT 3: Spinning Vinyl + Brass Tag -->
+        <div class="md:col-span-3 space-y-5">
+          <button
+            type="button"
+            id="desk-vinyl-btn"
+            class="desk-obj w-full text-left rounded-2xl p-4 shadow-xl border cursor-pointer"
+            style="background: var(--p-bg-solid); border-color: var(--p-border); transform: rotate(-1.8deg);"
+          >
+            <div class="flex items-center gap-3.5">
+              <div
+                id="desk-vinyl-disc"
+                class="w-15 h-15 rounded-full shrink-0 vinyl-spin vinyl-paused flex items-center justify-center border border-white/15"
+                style="background: repeating-radial-gradient(#12151a 0 3px, #252b34 4px, #12151a 5px);"
+              >
+                <div class="w-5 h-5 rounded-full flex items-center justify-center" style="background: var(--p-accent-warm);">
+                  <div class="w-1.5 h-1.5 rounded-full bg-black"></div>
+                </div>
+              </div>
+              <div class="min-w-0 space-y-0.5">
+                <div class="font-mono-tech text-xs" id="desk-vinyl-state" style="color: var(--p-accent);">TAPE · PAUSED</div>
+                <div class="font-editorial text-sm">{DESK_AUDIO.title}</div>
+                <div class="text-xs" style="color: var(--p-fg-muted);">点击放唱片</div>
+              </div>
+            </div>
+          </button>
+
+          <a
+            href={withBase('/now/')}
+            class="desk-obj block rounded-xl p-4 shadow-xl border"
+            style="background: linear-gradient(135deg, rgba(216, 155, 102, 0.16), var(--p-bg-solid)); border-color: rgba(216, 155, 102, 0.35); transform: rotate(1.8deg);"
+          >
+            <div class="flex items-center justify-between font-mono-tech text-xs" style="color: var(--p-accent-warm);">
+              <span>BRASS TAG · 此刻</span>
+              <span>DEC 2026</span>
+            </div>
+            <p class="font-editorial text-sm mt-2">关于 Reese、此刻状态与 16°C 体感坐标。</p>
+            <div class="text-xs font-mono-tech mt-3 opacity-75">OPEN NOW →</div>
+          </a>
+        </div>
+
+        <!-- OBJECT 4: Graph-Paper AI Infra Notebook -->
+        {gradModel && (
+          <button
+            type="button"
+            data-open-drawer="thinking"
+            class="desk-obj text-left md:col-span-6 desk-graph-paper rounded-xl p-6 shadow-2xl border border-stone-400/50 cursor-pointer"
+            style="transform: rotate(0.9deg);"
+          >
+            <div class="flex items-center justify-between font-mono-tech text-xs text-slate-600 pb-3 border-b border-slate-400/40">
+              <span>GRID NOTEBOOK · 思辨与建模</span>
+              <span>f(region, infra, v_AI)</span>
+            </div>
+            <div class="py-4 space-y-2.5">
+              <h2 class="font-editorial text-2xl text-slate-900">{gradModel.data.title}</h2>
+              <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
+                {gradModel.data.summary}
+              </p>
+              <svg viewBox="0 0 320 52" class="w-full h-12 mt-2">
+                <line x1="8" y1="44" x2="312" y2="44" stroke="#64748b" stroke-width="1" />
+                <line x1="8" y1="6" x2="8" y2="44" stroke="#64748b" stroke-width="1" />
+                <path d="M 12 38 Q 110 34, 180 20 T 308 8" fill="none" stroke="#1e5f70" stroke-width="2" />
+                <path d="M 12 40 Q 130 18, 210 24 T 308 30" fill="none" stroke="#a64b32" stroke-width="1.8" stroke-dasharray="4 3" />
+              </svg>
+            </div>
+            <div class="flex justify-between text-xs font-mono-tech text-slate-700">
+              <span>点击打开互动推演本</span>
+              <span class="text-cyan-900">翻阅草稿 →</span>
+            </div>
+          </button>
+        )}
+
+        <!-- OBJECT 5: 3D Flippable Polaroid -->
+        <div class="md:col-span-3 flex justify-center">
+          <div
+            id="desk-polaroid-card"
+            class="desk-obj flip-scene w-full max-w-[228px] h-[262px] cursor-pointer"
+            style="transform: rotate(-2.8deg);"
+          >
+            <div id="desk-polaroid-inner" class="flip-card-inner">
+              <div class="flip-face rounded-md p-3 pb-10 shadow-2xl flex flex-col justify-between" style="background: #f5f1e8; color: #24201c;">
+                <div class="w-full h-[172px] rounded-sm overflow-hidden relative" style={`background: ${DESK_POLAROID.gradient};`}>
+                  <svg viewBox="0 0 200 172" class="w-full h-full">
+                    <circle cx="138" cy="96" r="18" fill="#f3cfa2" opacity="0.9" />
+                    <path d="M0 112 Q50 105 100 113 T200 109 L200 172 L0 172 Z" fill="#13252f" />
+                    <path d="M0 132 Q60 126 120 134 T200 130" stroke="#d89b66" stroke-width="1.2" fill="none" opacity="0.55" />
+                  </svg>
+                  <span class="absolute bottom-1.5 right-2 font-mono-tech text-xs text-amber-100/80">{DESK_POLAROID.time}</span>
+                </div>
+                <div class="pt-2.5 flex justify-between font-editorial text-xs">
+                  <span>{DESK_POLAROID.caption}</span><span>↻</span>
+                </div>
+              </div>
+              <div class="flip-face flip-back rounded-md p-4 shadow-2xl flex flex-col justify-between" style="background: #e9e2d4; color: #26211c;">
+                <div class="font-mono-tech text-xs opacity-60">{DESK_POLAROID.tag}</div>
+                <p class="font-editorial text-sm leading-relaxed">{DESK_POLAROID.backNote}</p>
+                <div class="text-xs opacity-60 flex justify-between"><span>— Reese</span><span>↻</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBJECT 6: Cold Air Sticky Note + Academic Portal -->
+        <div class="md:col-span-3 space-y-4">
+          {coldAir && (
+            <a
+              href={withBase(`/writing/${coldAir.id}/`)}
+              class="desk-obj block rounded-lg p-5 shadow-xl border"
+              style="background: linear-gradient(160deg, rgba(94, 168, 184, 0.2), rgba(94, 168, 184, 0.06)); border-color: rgba(94, 168, 184, 0.4); transform: rotate(2.2deg);"
+            >
+              <div class="font-mono-tech text-xs mb-1.5" style="color: var(--p-accent);">STICKY · FRAGMENTED</div>
+              <div class="font-editorial text-lg mb-1">《{coldAir.data.title}》</div>
+              <p class="text-xs leading-relaxed" style="color: var(--p-fg-muted);">
+                16°C 空调、Santa Cruz 与 22° 纬线的火烈鸟。四则断章，直接读。
+              </p>
+              <div class="text-xs font-mono-tech mt-3" style="color: var(--p-accent);">打开断章 →</div>
+            </a>
+          )}
+
+          <a
+            href={SITE.academicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="desk-obj block rounded-lg p-4 shadow-lg border text-xs"
+            style="background: var(--p-bg-solid); border-color: var(--p-border); transform: rotate(-1.2deg);"
+          >
+            <div class="font-mono-tech" style="color: var(--p-accent-warm);">DAYLIGHT · 学术主站</div>
+            <div class="mt-1 font-mono-tech opacity-80 truncate">{SITE.academicUrl} ↗</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- List Fallback Mode -->
+    <section id="desk-list-view" class="hidden space-y-3">
+      <div class="font-mono-tech text-xs pb-2 border-b" style="border-color: var(--p-border); color: var(--p-fg-soft);">
+        INDEX FALLBACK · 桌面物品清单
+      </div>
+      {writings.map((w) => (
+        <a href={withBase(`/writing/${w.id}/`)} class="glass-panel rounded-xl p-4 flex justify-between items-center hover:bg-white/5">
+          <div>
+            <div class="font-editorial text-lg">{w.data.title}</div>
+            <div class="text-xs" style="color: var(--p-fg-muted);">{w.data.subtitle || w.data.excerpt}</div>
+          </div>
+          <span class="font-mono-tech text-xs shrink-0 ml-3" style="color: var(--p-accent-warm);">READ →</span>
+        </a>
+      ))}
+      {possession && (
+        <a href={withBase(`/cinema/${possession.id}/`)} class="glass-panel rounded-xl p-4 flex justify-between items-center hover:bg-white/5">
+          <div>
+            <div class="font-editorial text-lg">{possession.data.title} {possession.data.zhTitle} ({possession.data.year})</div>
+            <div class="text-xs" style="color: var(--p-fg-muted);">35mm 放映室 · {possession.data.progress}</div>
+          </div>
+          <span class="font-mono-tech text-xs shrink-0 ml-3" style="color: var(--p-accent);">SCREEN →</span>
+        </a>
+      )}
+      {gradModel && (
+        <a href={withBase(`/thinking/${gradModel.id}/`)} class="glass-panel rounded-xl p-4 flex justify-between items-center hover:bg-white/5">
+          <div>
+            <div class="font-editorial text-lg">{gradModel.data.title}</div>
+            <div class="text-xs" style="color: var(--p-fg-muted);">思辨与交互决策建模</div>
+          </div>
+          <span class="font-mono-tech text-xs shrink-0 ml-3" style="color: var(--p-accent-warm);">MODEL →</span>
+        </a>
+      )}
+    </section>
+  </div>
+
+  <!-- Quick Preview Drawer Over Desk -->
+  <div
+    id="desk-drawer"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+    data-sgt-url={sgt ? withBase(`/writing/${sgt.id}/`) : withBase('/writing/')}
+    data-cold-url={coldAir ? withBase(`/writing/${coldAir.id}/`) : withBase('/writing/')}
+    data-cinema-url={possession ? withBase(`/cinema/${possession.id}/`) : withBase('/cinema/')}
+    data-thinking-url={gradModel ? withBase(`/thinking/${gradModel.id}/`) : withBase('/thinking/')}
+  >
+    <div
+      class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border shadow-2xl p-6 sm:p-7 space-y-5"
+      style="background: var(--p-bg-solid); border-color: var(--p-border-strong); color: var(--p-fg);"
+    >
+      <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--p-border);">
+        <span id="desk-drawer-kicker" class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--p-accent-warm);">
+          PREVIEW
+        </span>
+        <button id="desk-drawer-close" type="button" class="px-3 py-1 rounded-full text-xs border cursor-pointer hover:bg-white/10" style="border-color: var(--p-border);">
+          放回桌上 ✕
+        </button>
+      </div>
+      <div id="desk-drawer-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <style>
+    .desk-obj {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+    }
+    .desk-obj:hover {
+      transform: translateY(-7px) rotate(0deg) scale(1.02) !important;
+      box-shadow: 0 26px 52px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .desk-graph-paper {
+      background-color: #ece8df;
+      background-image:
+        linear-gradient(rgba(40, 82, 98, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40, 82, 98, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: #1f2428;
+    }
+    #desk-room[data-lamp="on"] #desk-workbench {
+      background:
+        radial-gradient(circle at 84% 12%, rgba(235, 170, 96, 0.22), transparent 46%),
+        radial-gradient(circle at 12% 24%, rgba(94, 168, 184, 0.08), transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        var(--p-bg-elev);
+      background-size: 100% 100%, 100% 100%, 24px 24px, auto;
+    }
+    #desk-room[data-lamp="off"] #desk-workbench {
+      background:
+        radial-gradient(circle at 14% 20%, rgba(84, 174, 198, 0.24), transparent 50%),
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        var(--p-bg-elev);
+      background-size: 100% 100%, 24px 24px, auto;
+    }
+  </style>
+
+  <script>
+    let lampOn = true;
+    let listMode = false;
+
+    const room = document.getElementById('desk-room');
+    const lampBtn = document.getElementById('desk-lamp-btn');
+    const lampIcon = document.getElementById('desk-lamp-icon');
+    const lampLabel = document.getElementById('desk-lamp-label');
+    const listBtn = document.getElementById('desk-list-btn');
+    const bench = document.getElementById('desk-workbench');
+    const listView = document.getElementById('desk-list-view');
+
+    lampBtn?.addEventListener('click', () => {
+      lampOn = !lampOn;
+      room?.setAttribute('data-lamp', lampOn ? 'on' : 'off');
+      if (lampIcon) lampIcon.textContent = lampOn ? '💡' : '🌙';
+      if (lampLabel) lampLabel.textContent = lampOn ? '关台灯 · 月光落雨' : '开台灯 · 暖黄桌灯';
+    });
+
+    listBtn?.addEventListener('click', () => {
+      listMode = !listMode;
+      bench?.classList.toggle('hidden', listMode);
+      listView?.classList.toggle('hidden', !listMode);
+      if (listBtn) listBtn.textContent = listMode ? '回到书桌' : '目录视图';
+    });
+
+    // Polaroid 3D Flip
+    document.getElementById('desk-polaroid-card')?.addEventListener('click', () => {
+      document.getElementById('desk-polaroid-inner')?.classList.toggle('is-flipped');
+    });
+
+    // Vinyl synced with BaseLayout Web Audio ocean sound
+    const vinylBtn = document.getElementById('desk-vinyl-btn');
+    const vinylDisc = document.getElementById('desk-vinyl-disc');
+    const vinylState = document.getElementById('desk-vinyl-state');
+
+    vinylBtn?.addEventListener('click', () => {
+      if (typeof (window as any).__toggleReeseOcean === 'function') {
+        (window as any).__toggleReeseOcean();
+      }
+    });
+
+    window.addEventListener('reese-audio-state', (e: Event) => {
+      const playing = Boolean((e as CustomEvent).detail?.playing);
+      vinylDisc?.classList.toggle('vinyl-paused', !playing);
+      if (vinylState) vinylState.textContent = playing ? 'TAPE · PLAYING' : 'TAPE · PAUSED';
+    });
+
+    // Ambient Dust (Lamp ON) / Falling Rain (Lamp OFF) Canvas
+    const rCanvas = document.getElementById('desk-room-canvas') as HTMLCanvasElement | null;
+    if (rCanvas) {
+      const ctx = rCanvas.getContext('2d');
+      let rw = 0, rh = 0;
+      let particles: Array<{ x: number; y: number; vx: number; vy: number; r: number; a: number }> = [];
+
+      const resize = () => {
+        rw = window.innerWidth;
+        rh = window.innerHeight;
+        rCanvas.width = rw;
+        rCanvas.height = rh;
+        particles = Array.from({ length: 38 }, () => ({
+          x: Math.random() * rw,
+          y: Math.random() * rh,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: 0.2 + Math.random() * 0.4,
+          r: 0.8 + Math.random() * 1.6,
+          a: 0.14 + Math.random() * 0.22,
+        }));
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const tick = () => {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, rw, rh);
+        particles.forEach((p) => {
+          p.x += lampOn ? p.vx : -0.45;
+          p.y += lampOn ? -p.vy * 0.45 : p.vy * 2.6;
+          if (p.y < 0) p.y = rh;
+          if (p.y > rh) p.y = 0;
+          if (p.x < 0) p.x = rw;
+          if (p.x > rw) p.x = 0;
+          ctx.beginPath();
+          if (lampOn) {
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(235, 188, 128, ${p.a})`;
+            ctx.fill();
+          } else {
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 2, p.y + 10);
+            ctx.strokeStyle = `rgba(125, 198, 218, ${p.a})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+        requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    // Preview Drawer
+    const drawer = document.getElementById('desk-drawer') as HTMLElement | null;
+    const dKicker = document.getElementById('desk-drawer-kicker');
+    const dBody = document.getElementById('desk-drawer-body');
+    const closeDrawer = () => {
+      drawer?.classList.add('hidden');
+      drawer?.classList.remove('flex');
+    };
+    document.getElementById('desk-drawer-close')?.addEventListener('click', closeDrawer);
+    drawer?.addEventListener('click', (e) => {
+      if (e.target === drawer) closeDrawer();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!drawer || !dKicker || !dBody) return;
+        const kind = (btn as HTMLElement).dataset.openDrawer;
+        const sgtUrl = drawer.dataset.sgtUrl || '#';
+        const coldUrl = drawer.dataset.coldUrl || '#';
+        const cinemaUrl = drawer.dataset.cinemaUrl || '#';
+        const thinkingUrl = drawer.dataset.thinkingUrl || '#';
+
+        if (kind === 'manuscript') {
+          dKicker.textContent = 'MANUSCRIPT · 稿纸夹';
+          dBody.innerHTML = `
+            <div class="space-y-4">
+              <div class="p-4 rounded-xl border space-y-2" style="border-color: var(--p-border);">
+                <div class="font-mono-tech text-xs" style="color: var(--p-accent-warm);">FINISHED · 2025.10.24</div>
+                <h3 class="font-editorial text-2xl">生骨痛</h3>
+                <p class="font-editorial text-sm leading-relaxed" style="color: var(--p-fg-muted);">“痛苦没有毁灭我，而是承托我，潮水没有淹没我，而是带我走……整个海洋都是我的作品。”</p>
+                <a href="${sgtUrl}" class="inline-block text-xs font-mono-tech pt-1" style="color: var(--p-fg);">进入沉浸阅读器 →</a>
+              </div>
+              <div class="p-4 rounded-xl border space-y-2" style="border-color: var(--p-border);">
+                <div class="font-mono-tech text-xs" style="color: var(--p-accent);">FRAGMENTED · 四则断章</div>
+                <h3 class="font-editorial text-2xl">冷空气</h3>
+                <p class="font-editorial text-sm leading-relaxed" style="color: var(--p-fg-muted);">从缺氧的图书馆、深圳冬天的血腥味，到 16°C 的 Santa Cruz 与 22° 纬线盐湖火烈鸟。</p>
+                <a href="${coldUrl}" class="inline-block text-xs font-mono-tech pt-1" style="color: var(--p-accent);">阅读四则断章 →</a>
+              </div>
+            </div>
+          `;
+        } else if (kind === 'cinema') {
+          dKicker.textContent = '35MM REEL · 放映盒';
+          dBody.innerHTML = `
+            <div class="space-y-4">
+              <h3 class="font-editorial text-3xl">Possession 着魔 (1981)</h3>
+              <p class="font-editorial text-sm sm:text-base leading-relaxed" style="color: var(--p-fg-muted);">
+                每 10 秒暂停一次跟模型聊半天，5 小时过 30 分钟正片，还剩最后 30 分钟。完整放映室里有 4 幕动态场景胶片条、3D 票根与逐帧暂停切片。
+              </p>
+              <a href="${cinemaUrl}" class="inline-flex items-center px-4 py-2 rounded-full text-xs font-medium" style="background: var(--p-fg); color: var(--p-bg);">
+                打开 35mm 放映室 →
+              </a>
+            </div>
+          `;
+        } else if (kind === 'thinking') {
+          dKicker.textContent = 'GRID NOTEBOOK · 思辨与建模';
+          dBody.innerHTML = `
+            <div class="space-y-4">
+              <h3 class="font-editorial text-2xl">模型代际跃迁 × AI Infra 读研读博决策建模</h3>
+              <p class="text-sm leading-relaxed" style="color: var(--p-fg-muted);">
+                包含可交互灵敏度滑块沙盒与 LaTeX 数学表达，涵盖地域、AI Infra 供需、迭代速度、研究员收入、名额与退路。
+              </p>
+              <a href="${thinkingUrl}" class="inline-flex items-center px-4 py-2 rounded-full text-xs font-medium" style="background: var(--p-fg); color: var(--p-bg);">
+                进入思辨与推演沙盒 →
+              </a>
+            </div>
+          `;
+        }
+
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      });
+    });
+  </script>
+</BaseLayout>

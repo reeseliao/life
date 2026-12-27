@@ -1,0 +1,190 @@
+---
+interface Scene {
+  shortLabel: string;
+  zhLabel: string;
+  code: string;
+  subtitleEn: string;
+  quote: string;
+  c1: string;
+  c2: string;
+  accent: string;
+}
+
+interface Props {
+  title: string;
+  zhTitle: string;
+  aspectRatio: string;
+  location?: string;
+  year: number;
+  progress?: string;
+  scenes: Scene[];
+}
+
+const { title, zhTitle, aspectRatio, location, year, progress, scenes } = Astro.props;
+const defaultIdx = scenes.length > 1 ? 1 : 0;
+const initial = scenes[defaultIdx] || {
+  code: 'REEL 01',
+  subtitleEn: 'OPENING FRAME',
+  quote: '',
+  c1: '#072a36',
+  c2: '#155466',
+  accent: '#6dd1e3',
+};
+---
+
+<div
+  class="rounded-2xl overflow-hidden border shadow-2xl"
+  style="border-color: rgba(94, 168, 184, 0.35); background: #070b0f; color: #ebe6dc;"
+  data-cinema-projector
+  data-scenes={JSON.stringify(scenes)}
+  data-default-idx={defaultIdx}
+>
+  <div class="sprocket-row bg-black/70"></div>
+
+  <div
+    id="cinema-stage"
+    class="relative min-h-[300px] sm:min-h-[360px] p-6 sm:p-10 flex flex-col justify-between overflow-hidden"
+  >
+    <canvas id="cinema-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-85"></canvas>
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(circle at center, transparent 35%, rgba(4, 7, 10, 0.85) 100%);"
+    >
+    </div>
+
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-xs text-cyan-100/75">
+      <span id="scene-code">{initial.code}</span>
+      <span>
+        {aspectRatio}
+        {location ? ` · ${location}` : ''} · {year}
+        {progress ? ` · ${progress}` : ''}
+      </span>
+    </div>
+
+    <div class="relative z-10 max-w-2xl space-y-3 my-8">
+      <div id="scene-subtitle-en" class="font-mono-tech text-xs uppercase tracking-[0.22em] text-cyan-200/80">
+        {initial.subtitleEn}
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-5xl font-normal tracking-wide text-white">
+        {title}
+        <span class="text-xl sm:text-2xl text-cyan-200/80 font-normal ml-2">{zhTitle}</span>
+      </h1>
+      <p id="scene-quote" class="font-editorial italic text-sm sm:text-base text-slate-200/90 leading-relaxed">
+        {initial.quote}
+      </p>
+    </div>
+
+    {scenes.length > 0 && (
+      <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-white/15">
+        {scenes.map((scene, idx) => (
+          <button
+            type="button"
+            data-scene-btn={idx}
+            class="text-left p-2.5 rounded-lg border transition-all cursor-pointer"
+            style={
+              idx === defaultIdx
+                ? 'border-color: rgba(109, 209, 227, 0.7); background: rgba(16, 70, 86, 0.55);'
+                : 'border-color: rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.42);'
+            }
+          >
+            <div class="font-mono-tech text-xs text-cyan-300">{scene.shortLabel}</div>
+            <div class="text-xs text-slate-200 truncate mt-0.5">{scene.zhLabel}</div>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="sprocket-row bg-black/70"></div>
+</div>
+
+<script>
+  const root = document.querySelector('[data-cinema-projector]') as HTMLElement | null;
+  if (root) {
+    const scenes = JSON.parse(root.dataset.scenes || '[]');
+    let activeIdx = Number(root.dataset.defaultIdx || 0);
+    const canvas = root.querySelector('#cinema-canvas') as HTMLCanvasElement | null;
+    const stage = root.querySelector('#cinema-stage') as HTMLElement | null;
+    const ctx = canvas?.getContext('2d');
+    const codeEl = root.querySelector('#scene-code');
+    const subEl = root.querySelector('#scene-subtitle-en');
+    const quoteEl = root.querySelector('#scene-quote');
+    const buttons = Array.from(root.querySelectorAll('[data-scene-btn]')) as HTMLButtonElement[];
+
+    let cw = 0, ch = 0, tick = 0;
+    const resize = () => {
+      if (!canvas || !stage) return;
+      const r = stage.getBoundingClientRect();
+      cw = r.width || 600;
+      ch = r.height || 340;
+      canvas.width = cw;
+      canvas.height = ch;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    function selectScene(idx: number) {
+      if (!scenes[idx]) return;
+      activeIdx = idx;
+      const s = scenes[idx];
+      if (codeEl) codeEl.textContent = s.code;
+      if (subEl) subEl.textContent = s.subtitleEn;
+      if (quoteEl) quoteEl.textContent = s.quote;
+      buttons.forEach((btn, i) => {
+        btn.style.borderColor = i === idx ? 'rgba(109, 209, 227, 0.7)' : 'rgba(255, 255, 255, 0.15)';
+        btn.style.background = i === idx ? 'rgba(16, 70, 86, 0.55)' : 'rgba(0, 0, 0, 0.42)';
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => selectScene(Number(btn.dataset.sceneBtn)));
+    });
+
+    const draw = () => {
+      if (ctx && cw > 0 && scenes[activeIdx]) {
+        tick += 0.014;
+        const s = scenes[activeIdx];
+        const g = ctx.createLinearGradient(0, 0, cw, ch);
+        g.addColorStop(0, s.c1);
+        g.addColorStop(1, s.c2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, cw, ch);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        const step = 34;
+        for (let x = (tick * 8) % step; x < cw; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+          ctx.stroke();
+        }
+        for (let y = 0; y < ch; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(cw, y);
+          ctx.stroke();
+        }
+
+        const bx = cw * (0.55 + Math.sin(tick * 0.7) * 0.18);
+        const by = ch * (0.42 + Math.cos(tick * 0.5) * 0.14);
+        const beam = ctx.createRadialGradient(bx, by, 10, bx, by, cw * 0.48);
+        beam.addColorStop(0, `${s.accent}44`);
+        beam.addColorStop(1, 'transparent');
+        ctx.fillStyle = beam;
+        ctx.fillRect(0, 0, cw, ch);
+
+        if (Math.random() < 0.055) {
+          const sx = Math.random() * cw;
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, ch);
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(draw);
+    };
+    draw();
+  }
+</script>

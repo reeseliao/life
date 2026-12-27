@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+/* -------------------------------------------
+   Reese / life — Darkroom & Paper Design System
+   ------------------------------------------- */
+:root,
+html[data-theme="darkroom"] {
+  --p-bg: #0b0e12;
+  --p-bg-elev: rgba(16, 21, 28, 0.8);
+  --p-bg-solid: #11161d;
+  --p-fg: #ebe6dc;
+  --p-fg-muted: #98a2ad;
+  --p-fg-soft: #6f7a86;
+  --p-border: rgba(235, 230, 220, 0.12);
+  --p-border-strong: rgba(235, 230, 220, 0.24);
+  --p-accent: #5ea8b8;
+  --p-accent-warm: #d89b66;
+  --p-accent-glow: rgba(94, 168, 184, 0.16);
+  --p-paper-card: #151b23;
+  --p-grain-opacity: 0.05;
+  color-scheme: dark;
+}
+
+html[data-theme="paper"] {
+  --p-bg: #f4efe6;
+  --p-bg-elev: rgba(250, 246, 239, 0.86);
+  --p-bg-solid: #faf6ef;
+  --p-fg: #1f1c18;
+  --p-fg-muted: #5d554a;
+  --p-fg-soft: #877d70;
+  --p-border: rgba(31, 28, 24, 0.12);
+  --p-border-strong: rgba(31, 28, 24, 0.24);
+  --p-accent: #225b68;
+  --p-accent-warm: #a64b32;
+  --p-accent-glow: rgba(34, 91, 104, 0.12);
+  --p-paper-card: #fbf8f2;
+  --p-grain-opacity: 0.038;
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--p-bg);
+  color: var(--p-fg);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--p-bg);
+  color: var(--p-fg);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-tech {
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* Film grain overlay */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: var(--p-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.cursor-light {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}
+
+.glass-panel {
+  background: var(--p-bg-elev);
+  border: 1px solid var(--p-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav-pill {
+  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.nav-pill[data-active="true"] {
+  color: var(--p-fg) !important;
+  background: var(--p-accent-glow);
+  border-color: var(--p-border-strong);
+}
+
+/* Prose & Literary Typography */
+.prose-editorial {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  line-height: 2.1;
+  letter-spacing: 0.02em;
+  color: var(--p-fg);
+}
+
+.prose-editorial p {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.prose-editorial.use-dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.35rem;
+  line-height: 0.88;
+  padding-right: 0.65rem;
+  padding-top: 0.2rem;
+  color: var(--p-accent-warm);
+  font-weight: 500;
+}
+
+.prose-editorial h2 {
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--p-accent-warm);
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.prose-editorial h3 {
+  font-size: 1.25rem;
+  margin-top: 2.2rem;
+  margin-bottom: 0.8rem;
+  color: var(--p-fg);
+  font-weight: 500;
+}
+
+.prose-editorial hr {
+  border: none;
+  text-align: center;
+  margin: 2.75rem 0;
+  height: 1.5rem;
+}
+
+.prose-editorial hr::after {
+  content: "·   ·   ·";
+  color: var(--p-fg-soft);
+  letter-spacing: 0.4em;
+  font-size: 0.9rem;
+}
+
+.prose-editorial blockquote {
+  margin: 2rem 0;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  border-left: 2px solid var(--p-accent-warm);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--p-fg);
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin: 1.25rem 0;
+  padding-left: 1.4rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-bottom: 0.5rem;
+}
+
+.prose-editorial a {
+  color: var(--p-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.prose-editorial code {
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", monospace;
+  font-size: 0.85em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.35rem;
+  background: var(--p-accent-glow);
+}
+
+.prose-editorial pre {
+  padding: 1rem 1.25rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--p-border);
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.prose-editorial pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Interactive marginalia highlight */
+.annotated-phrase {
+  border-bottom: 1px dashed var(--p-accent-warm);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.annotated-phrase:hover,
+.annotated-phrase[data-active="true"] {
+  background-color: rgba(216, 155, 102, 0.2);
+}
+
+/* 35mm Sprocket strips */
+.sprocket-row {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    rgba(235, 230, 220, 0.22) 10px,
+    rgba(235, 230, 220, 0.22) 22px,
+    transparent 22px,
+    transparent 34px
+  );
+  height: 10px;
+}
+
+/* Cinema ticket notched edges */
+.ticket-stub {
+  mask-image: radial-gradient(circle at 0 50%, transparent 9px, black 9.5px),
+              radial-gradient(circle at 100% 50%, transparent 9px, black 9.5px);
+  mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 9px, black 9.5px),
+                      radial-gradient(circle at 100% 50%, transparent 9px, black 9.5px);
+  -webkit-mask-composite: source-in;
+}
+
+/* 3D Flip Polaroid */
+.flip-scene { perspective: 900px; }
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+.flip-card-inner.is-flipped { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.vinyl-spin { animation: spinSlow 9s linear infinite; }
+.vinyl-paused { animation-play-state: paused; }
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.page-enter {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+input[type="range"] {
+  accent-color: var(--p-accent);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(152, 162, 173, 0.3); border-radius: 3px; }

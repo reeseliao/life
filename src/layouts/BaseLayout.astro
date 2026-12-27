@@ -1,0 +1,430 @@
+---
+import '../styles/global.css';
+import { SITE, withBase } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'writing' | 'cinema' | 'thinking' | 'desk' | 'now';
+  cinemaMood?: boolean;
+  hideGlobalTide?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  activeNav = 'home',
+  cinemaMood = false,
+  hideGlobalTide = false,
+} = Astro.props;
+
+const fullTitle = title === SITE.title ? `${SITE.title} — ${SITE.subtitle}` : `${title} · ${SITE.title}`;
+
+const navItems = [
+  { key: 'home', label: '首页', href: withBase('/') },
+  { key: 'writing', label: '随笔 · 断章', href: withBase('/writing/') },
+  { key: 'cinema', label: '放映室', href: withBase('/cinema/') },
+  { key: 'thinking', label: '思辨 · 建模', href: withBase('/thinking/') },
+  { key: 'desk', label: '午夜书桌', href: withBase('/desk/') },
+  { key: 'now', label: '此刻', href: withBase('/now/') },
+] as const;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="darkroom">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <title>{fullTitle}</title>
+    <!-- Prevent theme flash before paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('reese-life-theme');
+          if (saved === 'paper' || saved === 'darkroom') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-cinema-mood={cinemaMood ? 'true' : 'false'}>
+    {!hideGlobalTide && (
+      <canvas id="tide-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+    )}
+    <div id="cursor-light" class="cursor-light"></div>
+    <div class="film-grain"></div>
+
+    <!-- Sticky Header -->
+    <header
+      class="sticky top-0 z-30 backdrop-blur-md border-b transition-colors"
+      style="border-color: var(--p-border); background: var(--p-bg-elev);"
+    >
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <a href={withBase('/')} class="flex items-baseline gap-2 shrink-0 group">
+          <span class="font-editorial text-lg sm:text-xl tracking-wide font-medium" style="color: var(--p-fg);">
+            Reese
+          </span>
+          <span class="font-mono-tech text-xs tracking-widest uppercase" style="color: var(--p-accent);">
+            / life
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1 overflow-x-auto whitespace-nowrap py-1" aria-label="主导航">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              data-active={activeNav === item.key ? 'true' : 'false'}
+              class="nav-pill px-2.5 sm:px-3 py-1.5 rounded-full text-xs border border-transparent"
+              style="color: var(--p-fg-muted);"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            title="开启 / 关闭实时海浪环境音"
+            class="px-2.5 py-1.5 rounded-full text-xs border flex items-center gap-1.5 cursor-pointer transition-colors"
+            style="border-color: var(--p-border); color: var(--p-fg-muted);"
+          >
+            <span id="sound-dot" class="w-1.5 h-1.5 rounded-full" style="background: var(--p-fg-soft);"></span>
+            <span id="sound-label" class="hidden lg:inline">海浪</span>
+          </button>
+
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            title="切换 暗房 / 纸本 模式"
+            class="px-2.5 py-1.5 rounded-full text-xs border cursor-pointer transition-colors"
+            style="border-color: var(--p-border); color: var(--p-fg-muted);"
+          >
+            <span id="theme-label">纸本</span>
+          </button>
+
+          <button
+            id="cmd-open-btn"
+            type="button"
+            title="快捷跳转 (⌘K)"
+            class="hidden md:inline-flex items-center px-2 py-1.5 rounded-full text-xs font-mono-tech border cursor-pointer transition-colors"
+            style="border-color: var(--p-border); color: var(--p-fg-soft);"
+          >
+            ⌘K
+          </button>
+
+          <a
+            href={SITE.academicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-mono-tech border hover:opacity-80 transition-opacity"
+            style="border-color: var(--p-border-strong); color: var(--p-accent-warm);"
+          >
+            Academic ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 page-enter">
+      <slot />
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer
+      class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 mt-10 border-t flex flex-wrap items-center justify-between gap-3 text-xs font-mono-tech"
+      style="border-color: var(--p-border); color: var(--p-fg-soft);"
+    >
+      <span>© 2025–2026 REESE · AFTER HOURS</span>
+      <div class="flex items-center gap-4">
+        <a href={SITE.academicUrl} target="_blank" rel="noopener noreferrer" class="hover:opacity-80" style="color: var(--p-accent-warm);">
+          Academic Blog ↗
+        </a>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="hover:opacity-80">
+          GitHub
+        </a>
+      </div>
+    </footer>
+
+    <!-- Command Palette (⌘K) -->
+    <div
+      id="cmd-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="快捷导航"
+    >
+      <div
+        class="w-full max-w-md rounded-2xl border p-4 space-y-3 shadow-2xl"
+        style="background: var(--p-bg-solid); border-color: var(--p-border-strong);"
+      >
+        <div
+          class="flex items-center justify-between text-xs font-mono-tech pb-2 border-b"
+          style="border-color: var(--p-border); color: var(--p-fg-soft);"
+        >
+          <span>QUICK JUMP · 快捷通道</span>
+          <button id="cmd-close-btn" type="button" class="cursor-pointer hover:opacity-80">ESC</button>
+        </div>
+        <div class="space-y-1 text-xs">
+          <a href={withBase('/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>首页 · 潮汐与暗房</span><span class="font-mono-tech opacity-60">INDEX</span>
+          </a>
+          <a href={withBase('/writing/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>随笔与断章（《生骨痛》/《冷空气》）</span><span class="font-mono-tech opacity-60">WRITING</span>
+          </a>
+          <a href={withBase('/cinema/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>35mm 放映室（Possession 1981）</span><span class="font-mono-tech opacity-60">CINEMA</span>
+          </a>
+          <a href={withBase('/thinking/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>思辨与决策建模（AI Infra）</span><span class="font-mono-tech opacity-60">THINKING</span>
+          </a>
+          <a href={withBase('/desk/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>午夜书桌（可开关台灯 & 交互桌面）</span><span class="font-mono-tech opacity-60">DESK</span>
+          </a>
+          <a href={withBase('/now/')} class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between">
+            <span>此刻与关于</span><span class="font-mono-tech opacity-60">NOW</span>
+          </a>
+          <a
+            href={SITE.academicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3 py-2.5 rounded-lg hover:bg-white/5 flex justify-between"
+            style="color: var(--p-accent-warm);"
+          >
+            <span>前往 Academic 主站</span><span class="font-mono-tech opacity-80">EXTERNAL ↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast -->
+    <div
+      id="site-toast"
+      class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs shadow-2xl border opacity-0 translate-y-2 pointer-events-none transition-all duration-300"
+      style="background: var(--p-bg-solid); border-color: var(--p-border-strong); color: var(--p-fg);"
+    >
+    </div>
+
+    <script>
+      // Theme Toggle
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeLabel = document.getElementById('theme-label');
+
+      function syncThemeUI() {
+        const cur = htmlEl.getAttribute('data-theme') || 'darkroom';
+        if (themeLabel) themeLabel.textContent = cur === 'darkroom' ? '纸本' : '暗房';
+      }
+      syncThemeUI();
+
+      themeBtn?.addEventListener('click', () => {
+        const cur = htmlEl.getAttribute('data-theme') || 'darkroom';
+        const next = cur === 'darkroom' ? 'paper' : 'darkroom';
+        htmlEl.setAttribute('data-theme', next);
+        try { localStorage.setItem('reese-life-theme', next); } catch {}
+        syncThemeUI();
+      });
+
+      // Toast helper
+      function showToast(msg: string) {
+        const el = document.getElementById('site-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout((el as any)._t);
+        (el as any)._t = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      // Command Palette
+      const cmdModal = document.getElementById('cmd-modal');
+      function setCmd(open: boolean) {
+        if (!cmdModal) return;
+        cmdModal.classList.toggle('hidden', !open);
+        cmdModal.classList.toggle('flex', open);
+      }
+      document.getElementById('cmd-open-btn')?.addEventListener('click', () => setCmd(true));
+      document.getElementById('cmd-close-btn')?.addEventListener('click', () => setCmd(false));
+      cmdModal?.addEventListener('click', (e) => {
+        if (e.target === cmdModal) setCmd(false);
+      });
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          setCmd(true);
+        } else if (e.key === 'Escape') {
+          setCmd(false);
+        }
+      });
+
+      // Web Audio Synthesized Ocean Tide Soundscape
+      let audioCtx: AudioContext | null = null;
+      let oceanGain: GainNode | null = null;
+      let soundPlaying = false;
+
+      function toggleOceanSound() {
+        const dot = document.getElementById('sound-dot');
+        const lbl = document.getElementById('sound-label');
+        if (!soundPlaying) {
+          const AC = window.AudioContext || (window as any).webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) {
+            audioCtx = new AC();
+            const bufferSize = 2 * audioCtx.sampleRate;
+            const buf = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const out = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + w * 0.0555179;
+              b1 = 0.99332 * b1 + w * 0.0750759;
+              b2 = 0.96900 * b2 + w * 0.1538520;
+              b3 = 0.86650 * b3 + w * 0.3104856;
+              b4 = 0.55000 * b4 + w * 0.5329522;
+              b5 = -0.7616 * b5 - w * 0.0168980;
+              out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
+              b6 = w * 0.115926;
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 340;
+
+            oceanGain = audioCtx.createGain();
+            oceanGain.gain.value = 0.001;
+
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 140;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+
+            src.connect(filter);
+            filter.connect(oceanGain);
+            oceanGain.connect(audioCtx.destination);
+            src.start();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          oceanGain?.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 1.1);
+          soundPlaying = true;
+          if (dot) dot.style.background = 'var(--p-accent)';
+          if (lbl) lbl.textContent = 'ON';
+          showToast('已开启实时合成海浪声 🌊');
+        } else {
+          if (oceanGain && audioCtx) {
+            oceanGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+          }
+          soundPlaying = false;
+          if (dot) dot.style.background = 'var(--p-fg-soft)';
+          if (lbl) lbl.textContent = '海浪';
+          showToast('已静音');
+        }
+        window.dispatchEvent(new CustomEvent('reese-audio-state', { detail: { playing: soundPlaying } }));
+      }
+
+      document.getElementById('sound-toggle-btn')?.addEventListener('click', toggleOceanSound);
+      (window as any).__toggleReeseOcean = toggleOceanSound;
+
+      // Global Tidal Light Canvas & Cursor Spotlight
+      const tideCanvas = document.getElementById('tide-canvas') as HTMLCanvasElement | null;
+      const cursorLight = document.getElementById('cursor-light');
+      const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.35 };
+      const ripples: Array<{ x: number; y: number; r: number; maxR: number; a: number }> = [];
+
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        const isDark = (htmlEl.getAttribute('data-theme') || 'darkroom') === 'darkroom';
+        const isCinema = document.body.getAttribute('data-cinema-mood') === 'true';
+        const color = isDark
+          ? isCinema
+            ? 'rgba(64, 178, 200, 0.14)'
+            : 'rgba(94, 168, 184, 0.10)'
+          : 'rgba(166, 75, 50, 0.06)';
+        if (cursorLight) {
+          cursorLight.style.background = `radial-gradient(450px circle at ${e.clientX}px ${e.clientY}px, ${color}, transparent 70%)`;
+        }
+        if (tideCanvas && Math.random() < 0.2 && ripples.length < 16) {
+          ripples.push({ x: e.clientX, y: e.clientY, r: 4, maxR: 95 + Math.random() * 55, a: 0.22 });
+        }
+      });
+
+      if (tideCanvas) {
+        const ctx = tideCanvas.getContext('2d');
+        let tw = 0, th = 0, tick = 0;
+
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          tw = window.innerWidth;
+          th = window.innerHeight;
+          tideCanvas.width = tw * dpr;
+          tideCanvas.height = th * dpr;
+          ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const draw = () => {
+          if (!ctx) return;
+          tick += 0.012;
+          ctx.clearRect(0, 0, tw, th);
+          const isDark = (htmlEl.getAttribute('data-theme') || 'darkroom') === 'darkroom';
+          const isCinema = document.body.getAttribute('data-cinema-mood') === 'true';
+          const cols = isDark
+            ? isCinema
+              ? ['rgba(45, 145, 168, 0.14)', 'rgba(94, 168, 184, 0.08)', 'rgba(180, 75, 65, 0.06)']
+              : ['rgba(94, 168, 184, 0.11)', 'rgba(216, 155, 102, 0.07)', 'rgba(140, 185, 200, 0.05)']
+            : ['rgba(34, 91, 104, 0.08)', 'rgba(166, 75, 50, 0.06)', 'rgba(34, 91, 104, 0.04)'];
+
+          for (let w = 0; w < 3; w++) {
+            ctx.beginPath();
+            const baseY = th * (0.28 + w * 0.26);
+            for (let x = 0; x <= tw; x += 24) {
+              const pull = Math.max(0, 1 - Math.hypot(x - pointer.x, baseY - pointer.y) / 260) * 20;
+              const y =
+                baseY +
+                Math.sin(x * 0.0045 + tick * (1 + w * 0.25) + w * 2) * (18 + w * 8) +
+                Math.cos(x * 0.009 - tick * 0.7) * 9 -
+                pull;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = cols[w];
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 1.35;
+            rp.a *= 0.96;
+            if (rp.a < 0.01 || rp.r > rp.maxR) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = isDark
+              ? `rgba(94, 168, 184, ${rp.a.toFixed(3)})`
+              : `rgba(34, 91, 104, ${(rp.a * 0.6).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          requestAnimationFrame(draw);
+        };
+        draw();
+      }
+    </script>
+  </body>
+</html>

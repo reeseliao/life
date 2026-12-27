@@ -1,0 +1,148 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div
+  class={`glass-panel rounded-2xl ${compact ? 'p-5' : 'p-6 sm:p-7'} space-y-5`}
+  data-decision-sandbox
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <div class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--p-accent-warm);">
+        INTERACTIVE MODEL SANDBOX · 决策推演沙盒
+      </div>
+      <h3 class="font-editorial text-xl sm:text-2xl font-normal mt-1">
+        前沿模型迭代速度 × AI Infra 供需 × 读研/读博期权价值
+      </h3>
+    </div>
+    <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full border" style="border-color: var(--p-border); color: var(--p-fg-soft);">
+      SENSITIVITY DEMO
+    </span>
+  </div>
+
+  <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--p-fg-muted);">
+    拖动下方参数观察不同路径的相对期望得分（后续可将你在本地建好的完整地域、收入、名额与出路公式直接接进来）。
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 text-xs">
+    <label class="space-y-1.5 block">
+      <div class="flex justify-between gap-2">
+        <span style="color: var(--p-fg-muted);">模型代际迭代速度（Neon / Opus 5.6 / GPT-Ada）</span>
+        <span class="font-mono-tech shrink-0" data-out="vel" style="color: var(--p-accent);">80%</span>
+      </div>
+      <input type="range" min="20" max="100" value="80" data-in="vel" class="w-full cursor-pointer" />
+    </label>
+
+    <label class="space-y-1.5 block">
+      <div class="flex justify-between gap-2">
+        <span style="color: var(--p-fg-muted);">AI Infra 算力与系统栈供需稀缺度</span>
+        <span class="font-mono-tech shrink-0" data-out="infra" style="color: var(--p-accent);">75%</span>
+      </div>
+      <input type="range" min="20" max="100" value="75" data-in="infra" class="w-full cursor-pointer" />
+    </label>
+
+    <label class="space-y-1.5 block">
+      <div class="flex justify-between gap-2">
+        <span style="color: var(--p-fg-muted);">目标地域 / 顶级 Lab 平台与名额门槛</span>
+        <span class="font-mono-tech shrink-0" data-out="region" style="color: var(--p-accent);">60%</span>
+      </div>
+      <input type="range" min="20" max="100" value="60" data-in="region" class="w-full cursor-pointer" />
+    </label>
+
+    <label class="space-y-1.5 block">
+      <div class="flex justify-between gap-2">
+        <span style="color: var(--p-fg-muted);">研究员现金流与机会成本敏感度</span>
+        <span class="font-mono-tech shrink-0" data-out="comp" style="color: var(--p-accent);">65%</span>
+      </div>
+      <input type="range" min="20" max="100" value="65" data-in="comp" class="w-full cursor-pointer" />
+    </label>
+  </div>
+
+  <div class="pt-4 border-t space-y-3" style="border-color: var(--p-border);">
+    <div class="space-y-2.5 text-xs">
+      <div>
+        <div class="flex justify-between mb-1">
+          <span>直接切入一线 AI Infra 工程 / 工业界 Research</span>
+          <span class="font-mono-tech" data-score="ind" style="color: var(--p-accent-warm);">--</span>
+        </div>
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--p-border);">
+          <div data-bar="ind" class="h-full rounded-full transition-all duration-300" style="width: 72%; background: var(--p-accent-warm);"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1">
+          <span>Top Lab / 强算力组 PhD（长周期科研复利）</span>
+          <span class="font-mono-tech" data-score="phd" style="color: var(--p-accent);">--</span>
+        </div>
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--p-border);">
+          <div data-bar="phd" class="h-full rounded-full transition-all duration-300" style="width: 68%; background: var(--p-accent);"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between mb-1">
+          <span>通用型 / 缺算力环境读研（高时间折现风险）</span>
+          <span class="font-mono-tech" data-score="ms" style="color: var(--p-fg-muted);">--</span>
+        </div>
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--p-border);">
+          <div data-bar="ms" class="h-full rounded-full transition-all duration-300" style="width: 38%; background: var(--p-fg-soft);"></div>
+        </div>
+      </div>
+    </div>
+
+    <p data-verdict class="text-xs sm:text-sm italic pt-1 font-editorial leading-relaxed" style="color: var(--p-fg-muted);"></p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-decision-sandbox]').forEach((box) => {
+    const getIn = (k: string) => box.querySelector(`[data-in="${k}"]`) as HTMLInputElement | null;
+    const setOut = (k: string, v: string) => {
+      const el = box.querySelector(`[data-out="${k}"]`);
+      if (el) el.textContent = v;
+    };
+    const setScore = (k: string, val: number) => {
+      const s = box.querySelector(`[data-score="${k}"]`);
+      const b = box.querySelector(`[data-bar="${k}"]`) as HTMLElement | null;
+      if (s) s.textContent = `${val} pts`;
+      if (b) b.style.width = `${val}%`;
+    };
+    const verdictEl = box.querySelector('[data-verdict]');
+
+    const update = () => {
+      const vel = Number(getIn('vel')?.value || 80);
+      const infra = Number(getIn('infra')?.value || 75);
+      const reg = Number(getIn('region')?.value || 60);
+      const comp = Number(getIn('comp')?.value || 65);
+
+      setOut('vel', `${vel}%`);
+      setOut('infra', `${infra}%`);
+      setOut('region', `${reg}%`);
+      setOut('comp', `${comp}%`);
+
+      const ind = Math.min(96, Math.round(vel * 0.36 + infra * 0.34 + comp * 0.24 + (100 - reg) * 0.1));
+      const phd = Math.min(96, Math.round((100 - vel) * 0.18 + infra * 0.32 + reg * 0.45 + (100 - comp) * 0.14));
+      const ms = Math.max(16, Math.min(82, Math.round((100 - vel) * 0.36 + reg * 0.3 + (100 - comp) * 0.16 - infra * 0.08 + 16)));
+
+      setScore('ind', ind);
+      setScore('phd', phd);
+      setScore('ms', ms);
+
+      if (verdictEl) {
+        verdictEl.textContent =
+          ind > phd + 6
+            ? '推演倾向：当前模型代际迭代与机会成本偏高，直接贴近一线集群与 AI Infra 系统栈的即战力复利领先。'
+            : phd > ind + 6
+              ? '推演倾向：当地域平台与顶级算力 Lab 稀缺背书权重拉高时，长周期 PhD 的科研期权价值占优。'
+              : '推演倾向：一线工业界 Research 与顶级算力组 PhD 处于临界均衡，胜负手在于具体课题组的算力密度与个人节奏。';
+      }
+    };
+
+    box.querySelectorAll('input[type="range"]').forEach((inp) => inp.addEventListener('input', update));
+    update();
+  });
+</script>

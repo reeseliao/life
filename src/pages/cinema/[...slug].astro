@@ -1,0 +1,112 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CinemaProjector from '../../components/CinemaProjector.astro';
+import { withBase } from '../../data/site';
+
+export async function getStaticPaths() {
+  const films = await getCollection('cinema');
+  return films.map((film) => ({
+    params: { slug: film.id },
+    props: { film },
+  }));
+}
+
+const { film } = Astro.props;
+const { Content } = await render(film);
+---
+
+<BaseLayout title={`${film.data.title} (${film.data.year})`} description={film.data.summary} activeNav="cinema" cinemaMood={true}>
+  <div class="space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--p-border);">
+      <a href={withBase('/cinema/')} class="text-xs font-mono-tech hover:opacity-75" style="color: var(--p-fg-muted);">
+        ← BACK TO SCREENING ROOM
+      </a>
+      <div class="flex flex-wrap gap-1.5 text-xs font-mono-tech">
+        {film.data.motifs.map((m) => (
+          <span class="px-2 py-0.5 rounded-full border" style="border-color: var(--p-border); color: var(--p-fg-muted);">
+            {m}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <CinemaProjector
+      title={film.data.title}
+      zhTitle={film.data.zhTitle}
+      aspectRatio={film.data.aspectRatio}
+      location={film.data.location}
+      year={film.data.year}
+      progress={film.data.progress}
+      scenes={film.data.scenes}
+    />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div class="lg:col-span-8 space-y-6">
+        {film.data.pauseLogs.length > 0 && (
+          <div class="glass-panel rounded-2xl p-6 space-y-4">
+            <div class="font-mono-tech text-xs" style="color: var(--p-accent-warm);">PAUSE LOGS · 逐帧停顿切片</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {film.data.pauseLogs.map((log, i) => (
+                <div
+                  class="rounded-xl p-4 border-l-2 space-y-1.5"
+                  style={
+                    i % 2 === 0
+                      ? 'background: var(--p-accent-glow); border-color: var(--p-accent);'
+                      : 'background: rgba(216, 155, 102, 0.1); border-color: var(--p-accent-warm);'
+                  }
+                >
+                  <div class="font-mono-tech text-xs" style={i % 2 === 0 ? 'color: var(--p-accent);' : 'color: var(--p-accent-warm);'}>
+                    {log.timecode} · [{log.tags.join(' / ')}]
+                  </div>
+                  <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--p-fg);">
+                    {log.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="glass-panel rounded-2xl p-6 sm:p-8">
+          <div class="prose-editorial text-[16.5px]">
+            <Content />
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 space-y-5">
+        <div
+          id="detail-tilt-ticket"
+          class="ticket-stub rounded-xl p-5 border transition-transform duration-200 cursor-pointer"
+          style="background: linear-gradient(135deg, #16262f, #0d1419); border-color: rgba(94, 168, 184, 0.35); color: #ebe6dc;"
+        >
+          <div class="flex justify-between text-xs font-mono-tech text-cyan-200/75 pb-3 border-b border-dashed border-white/20">
+            <span>ADMIT ONE</span><span>{film.data.year}</span>
+          </div>
+          <div class="py-4 space-y-1">
+            <div class="font-editorial text-2xl uppercase">{film.data.title}</div>
+            <div class="text-xs text-slate-300">Dir. {film.data.director}</div>
+            {film.data.progress && (
+              <div class="text-xs font-mono-tech text-cyan-300/85 pt-2">{film.data.progress}</div>
+            )}
+          </div>
+          <div class="pt-3 border-t border-dashed border-white/20 flex justify-between text-xs font-mono-tech text-slate-400">
+            <span>{film.data.aspectRatio}</span><span>{film.data.runtime}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const t = document.getElementById('detail-tilt-ticket');
+    t?.addEventListener('pointermove', (e) => {
+      const r = t.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 16;
+      t.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+    });
+    t?.addEventListener('pointerleave', () => { t.style.transform = 'none'; });
+  </script>
+</BaseLayout>

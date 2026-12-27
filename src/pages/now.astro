@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { NOW_DATA } from '../data/now';
+---
+
+<BaseLayout title="此刻与关于" activeNav="now">
+  <div class="space-y-8">
+    <header class="pb-5 border-b flex flex-wrap items-end justify-between gap-3" style="border-color: var(--p-border);">
+      <div>
+        <div class="font-mono-tech text-xs uppercase tracking-widest" style="color: var(--p-accent);">
+          /NOW & ABOUT · 此刻坐标
+        </div>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-normal mt-1">你好，我是 Reese。</h1>
+      </div>
+      <div class="font-mono-tech text-xs" style="color: var(--p-fg-soft);">
+        {NOW_DATA.location} · UPDATED {NOW_DATA.updated}
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <!-- Personal Bio -->
+      <div class="md:col-span-7 glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="font-mono-tech text-xs uppercase tracking-wider" style="color: var(--p-accent-warm);">
+          ABOUT THIS CHANNEL
+        </div>
+
+        <div class="font-editorial text-base leading-[2] space-y-4" style="color: var(--p-fg);">
+          {NOW_DATA.bio.map((p) => <p>{p}</p>)}
+        </div>
+
+        <div class="pt-5 border-t flex flex-wrap gap-2.5 text-xs font-mono-tech" style="border-color: var(--p-border);">
+          <a
+            href={SITE.academicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-full border hover:opacity-80 transition-opacity"
+            style="border-color: var(--p-accent-warm); color: var(--p-accent-warm);"
+          >
+            ↗ Academic Blog (reeseliao.github.io)
+          </a>
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3.5 py-2 rounded-full border hover:opacity-80"
+            style="border-color: var(--p-border); color: var(--p-fg-muted);"
+          >
+            GitHub: @reeseliao
+          </a>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="px-3.5 py-2 rounded-full border hover:opacity-80"
+            style="border-color: var(--p-border); color: var(--p-fg-muted);"
+          >
+            {SITE.email}
+          </a>
+        </div>
+      </div>
+
+      <!-- Living /Now Snapshot -->
+      <div class="md:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between text-xs font-mono-tech">
+          <span style="color: var(--p-accent);">CURRENTLY · 此刻状态</span>
+          <span style="color: var(--p-fg-soft);">{NOW_DATA.updated}</span>
+        </div>
+
+        <ul class="space-y-4">
+          {NOW_DATA.items.map((item, idx) => (
+            <li
+              class={idx < NOW_DATA.items.length - 1 ? 'pb-4 border-b space-y-1' : 'space-y-1'}
+              style="border-color: var(--p-border);"
+            >
+              <div class="font-mono-tech text-xs" style="color: var(--p-fg-soft);">{item.label}</div>
+              <div class="font-editorial text-base" style="color: var(--p-fg);">{item.title}</div>
+              <p class="text-xs leading-relaxed" style="color: var(--p-fg-muted);">{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
